@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="PackedScene" path="res://Scenes/WorkSurface.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/Guest.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/coastal-diner.png" id="3"]
+[node name="RestaurantPreview" type="Node2D"]
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("3")
+centered = false
+scale = Vector2(0.95694, 0.95643)
+[node name="BurgerStation" parent="." instance=ExtResource("1")]
+position = Vector2(830, 645)
+Station = 4
+[node name="Guest" parent="." instance=ExtResource("2")]
+position = Vector2(250, 455)

@@ -1,0 +1,11 @@
+{
+  "Guests": ["Mila", "Ben", "Hanna", "Oskar", "Lea", "Emil", "Nora", "Finn"],
+  "Recipes": [
+    {"Name":"Hafenklassiker", "Level":1, "Ingredients":["Boden", "Belag", "Salat"]},
+    {"Name":"Käseküste", "Level":2, "Ingredients":["Boden", "Belag", "Käse", "Salat"]},
+    {"Name":"Gartenmöwe", "Level":3, "Ingredients":["Boden", "Veggie", "Tomate", "Salat"]},
+    {"Name":"Fischers Glück", "Level":4, "Ingredients":["Boden", "Fisch", "Salat", "Gurke"]},
+    {"Name":"Doppelhafen", "Level":5, "Ingredients":["Boden", "Belag", "Käse", "Belag", "Tomate"]},
+    {"Name":"Sommerbrise", "Level":6, "Ingredients":["Boden", "Veggie", "Käse", "Gurke", "Tomate", "Salat"]}
+  ]
+}

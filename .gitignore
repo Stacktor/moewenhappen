@@ -1,0 +1,16 @@
+.godot/
+.tools/
+bin/
+obj/
+Tests/bin/
+Tests/obj/
+artifacts/
+dist/
+*.user
+.vs/
+
+Properties/launchSettings.json
+*.pem
+*.pfx
+*.key
+.secrets/

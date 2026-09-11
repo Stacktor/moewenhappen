@@ -1,0 +1,22 @@
+MÖWENHAPPEN — ALPHA 0.2
+
+Moewenhappen.exe starten. Das ZIP vorher vollständig entpacken.
+
+Gast anklicken, Belag braten und wenden, Zutaten stapeln, Sauce ziehen,
+Deckel aufsetzen und Tablett zum richtigen Gast bringen.
+Linksklick hebt auf; erneut klicken legt ab. Alternativ gedrückt ziehen.
+Geräte: den eingeblendeten Handgriff halten oder über die Fläche ziehen.
+Rechtsklick / Escape bricht das Aufheben ab. F5 speichert manuell.
+
+Entspannter Service: unbegrenzte Geduld.
+Klassischer Service: Geduld und Bewertungen nach dem Tutorial.
+Cozy-Arbeit: acht freischaltbare Abteilungen, ohne Zeitlimit.
+
+Einstellungen: Musik, Meer, Effekte, Auflösung, Vollbild, VSync,
+weniger Bewegung, Hinweise und automatische Updates.
+
+Spielstände: %APPDATA%/Godot/app_userdata/Möwenhappen/saves
+Updates werden erst beim nächsten Start installiert.
+
+Quellcode und neue Versionen: https://github.com/Stacktor/moewenhappen
+Ausführliche Anleitung: ALPHA-0.2.md
