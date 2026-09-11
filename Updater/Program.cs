@@ -12,9 +12,11 @@ try
     if(paths.Length!=2)throw new InvalidDataException("Ungültige Vormerkung.");
     string updateRoot=Path.GetDirectoryName(pending)!;
     foreach(string path in paths)UpdateProtocol.SafePath(updateRoot,Path.GetRelativePath(updateRoot,path));
-    var package=UpdateProtocol.Verify(File.ReadAllText(paths[1]),UpdateTrust.PublicKey);UpdateProtocol.VerifyArchive(paths[0],package);
+    string product=File.ReadAllText(Path.Combine(install,"install.id")).Trim();
+    string channel=product switch{"moewenhappen"=>"alpha","moewenhappen-sorting-demo"=>"sorting-demo",_=>throw new InvalidDataException("Unbekannte Spielausgabe.")};
+    var package=UpdateProtocol.Verify(File.ReadAllText(paths[1]),UpdateTrust.PublicKey,product,channel);UpdateProtocol.VerifyArchive(paths[0],package);
     string job=Path.Combine(updateRoot,"install-"+Guid.NewGuid().ToString("N"));string staged=Path.Combine(job,"staged");
-    UpdateProtocol.Extract(paths[0],staged);UpdateProtocol.Install(staged,install,Path.Combine(job,"backup"));
+    UpdateProtocol.Extract(paths[0],staged,product);UpdateProtocol.Install(staged,install,Path.Combine(job,"backup"),productId:product);
     File.Move(pending,pending+".installed",true);File.WriteAllText(result,"Aktualisiert auf "+package.Version);
 }
 catch(Exception e){File.WriteAllText(result,"Update fehlgeschlagen: "+e.Message+". Die Sicherungen bleiben im Updateordner erhalten.");if(File.Exists(pending))File.Move(pending,pending+".failed",true);}

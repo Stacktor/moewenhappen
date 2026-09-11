@@ -57,7 +57,8 @@ public sealed class ShiftState
 
 public sealed class GameState
 {
-    public int Version { get; set; } = 2;
+    public int Version { get; set; } = 3;
+    public SortingState? Sorting { get; set; }
     public string Name { get; set; } = "Mein Küstenladen";
     public DateTime SavedAtUtc { get; set; } = DateTime.UtcNow;
     public double PlaySeconds { get; set; }

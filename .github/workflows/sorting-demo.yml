@@ -1,0 +1,35 @@
+name: Sorting demo Windows release
+on:
+  push:
+    branches: [main]
+    tags: ['demo-v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build, verify and package
+        shell: pwsh
+        run: ./tools/Build-Demo.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Moewenhappen-Sortierdemo-Windows
+          path: dist/Moewenhappen-Sortierdemo-*.zip
+      - name: Publish signed demo
+        if: startsWith(github.ref, 'refs/tags/demo-v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          ./tools/Sign-Demo.ps1 -Tag '${{ github.ref_name }}'
+          gh release create '${{ github.ref_name }}' dist/Moewenhappen-Sortierdemo-*-win-x64.zip dist/Moewenhappen-Sortierdemo-*-Quellprojekt.zip dist/demo-update.json --prerelease --title "Möwenhappen · Sortierdemo ${{ github.ref_name }}" --notes-file dist/demo-release-notes.md

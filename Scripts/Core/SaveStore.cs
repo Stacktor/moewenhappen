@@ -35,7 +35,8 @@ public sealed class SaveStore(string path)
             foreach (int i in state.CompletedStations) if (i is >= 0 and < 3) state.StationShifts[i] = 1;
             if (state.CompletedStations.Contains(2)) state.UnlockedStation = 3;
         }
-        if (state == null || state.Version != 2 || state.Coins < 0 || state.UnlockedStation is < 0 or > 7
+        if (state is {Version: 2}) state.Version = 3;
+        if (state == null || state.Version != 3 || state.Coins < 0 || state.UnlockedStation is < 0 or > 7
             || state.Expansions?.Length != 8 || state.Expansions.Any(e => e is < 0 or > 3)
             || state.StationShifts?.Length != 8 || state.StationShifts.Any(e => e < 0)
             || state.Owned == null || state.Achievements == null || state.CompletedStations == null
@@ -57,6 +58,7 @@ public sealed class SaveStore(string path)
             || shift.Finished != shift.Items.All(i => i.Done))
             throw new InvalidDataException("Invalid shift state");
         ServiceSession.Validate(state);
+        SortingSession.Validate(state.Sorting);
         return state;
     }
 

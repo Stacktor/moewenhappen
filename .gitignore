@@ -14,3 +14,5 @@ Properties/launchSettings.json
 *.pfx
 *.key
 .secrets/
+*.blend1
+*.blend2

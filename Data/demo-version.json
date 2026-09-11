@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "productId": "moewenhappen-sorting-demo",
+  "channel": "sorting-demo",
+  "tagPrefix": "demo-v",
+  "manifestName": "demo-update.json",
+  "title": "Die Küstenschublade · Konzeptdemo 0.1",
+  "changes": [
+    "Ein echter 3D-Sortiertisch mit 18 eigenen Blender-Miniaturen.",
+    "Fächer packen oder feste Plätze: zwei Regeln, eine Schublade.",
+    "Anheben, drehen, umräumen – ohne Uhr, mit weichen Materialklängen.",
+    "Münzen, Cursor und Farbwerkstatt aus deinem Küstenladen.",
+    "Drei eigene Spielplätze, Autosaves und Rückgängig beim Einräumen.",
+    "Separater Demo-Updater; deine Alpha-Installation bleibt erhalten."
+  ]
+}

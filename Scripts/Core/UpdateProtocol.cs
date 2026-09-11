@@ -7,12 +7,12 @@ using System.Text.Json;
 using System.Collections.Generic;
 
 namespace Moewenhappen.Core;
-public sealed record UpdatePackage(string Version,string Url,string Sha256,long Size);
+public sealed record UpdatePackage(string Version,string Url,string Sha256,long Size,string ProductId="moewenhappen",string Channel="alpha");
 public sealed record SignedUpdate(string Payload,string Signature);
 public static class UpdateProtocol
 {
     public const long MaxPackage=300*1024*1024;
-    public static UpdatePackage Verify(string envelope,string publicKey)
+    public static UpdatePackage Verify(string envelope,string publicKey,string expectedProduct="moewenhappen",string expectedChannel="alpha")
     {
         if(envelope.Length>20000)throw new InvalidDataException("Manifest zu groß.");
         var signed=JsonSerializer.Deserialize<SignedUpdate>(envelope)??throw new InvalidDataException("Manifest fehlt.");
@@ -20,6 +20,7 @@ public static class UpdateProtocol
         using var key=ECDsa.Create();key.ImportFromPem(publicKey);
         if(!key.VerifyData(bytes,Convert.FromBase64String(signed.Signature),HashAlgorithmName.SHA256))throw new CryptographicException("Ungültige Update-Signatur.");
         var p=JsonSerializer.Deserialize<UpdatePackage>(bytes)??throw new InvalidDataException("Paket fehlt.");
+        if(p.ProductId!=expectedProduct||p.Channel!=expectedChannel)throw new InvalidDataException("Dieses Update gehört zu einer anderen Spielausgabe.");
         if(p.Size<=0||p.Size>MaxPackage||p.Sha256.Length!=64||!p.Sha256.All(Uri.IsHexDigit)||!AllowedUrl(p.Url)||!Version.TryParse(p.Version.Split('-')[0],out _))throw new InvalidDataException("Ungültige Paketdaten.");
         return p;
     }
@@ -40,7 +41,7 @@ public static class UpdateProtocol
         if(File.Exists(path)&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("Verknüpfte Datei ist nicht erlaubt.");
         return path;
     }
-    public static void Extract(string zip,string destination)
+    public static void Extract(string zip,string destination,string productId="moewenhappen")
     {
         Directory.CreateDirectory(destination);using var archive=ZipFile.OpenRead(zip);long total=0;
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -52,12 +53,12 @@ public static class UpdateProtocol
             if(directory){Directory.CreateDirectory(target);continue;}
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);e.ExtractToFile(target,false);
         }
-        if(!File.Exists(Path.Combine(destination,"Moewenhappen.exe"))||!File.Exists(Path.Combine(destination,"install.id"))||File.ReadAllText(Path.Combine(destination,"install.id")).Trim()!="moewenhappen")throw new InvalidDataException("Kein Möwenhappen-Paket.");
+        if(!File.Exists(Path.Combine(destination,"Moewenhappen.exe"))||!File.Exists(Path.Combine(destination,"install.id"))||File.ReadAllText(Path.Combine(destination,"install.id")).Trim()!=productId)throw new InvalidDataException("Kein passendes Möwenhappen-Paket.");
     }
     // All originals are copied before the first replacement. Failed installs restore every changed file.
-    public static void Install(string staged,string install,string backup,Action<int>? fault=null)
+    public static void Install(string staged,string install,string backup,Action<int>? fault=null,string productId="moewenhappen")
     {
-        if(!File.Exists(Path.Combine(install,"install.id"))||File.ReadAllText(Path.Combine(install,"install.id")).Trim()!="moewenhappen")throw new InvalidDataException("Unbekannter Installationsordner.");
+        if(!File.Exists(Path.Combine(install,"install.id"))||File.ReadAllText(Path.Combine(install,"install.id")).Trim()!=productId)throw new InvalidDataException("Unbekannter Installationsordner.");
         var files=Directory.GetFiles(staged,"*",SearchOption.AllDirectories).Select(f=>Path.GetRelativePath(staged,f)).ToArray();
         if(files.Length==0)throw new InvalidDataException("Leeres Update.");
         Directory.CreateDirectory(backup);var existed=new HashSet<string>();var touched=new List<string>();

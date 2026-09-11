@@ -7,8 +7,9 @@ using System.Threading.Tasks;
 using Moewenhappen.Core;
 
 namespace Moewenhappen;
-public sealed class UpdateClient(string root)
+public sealed class UpdateClient(string root,ReleaseIdentity? identity=null)
 {
+    readonly ReleaseIdentity releaseInfo=identity??new();
     public string Status {get;private set;}="Noch nicht geprüft.";
     public double Progress {get;private set;}
     public bool Busy {get;private set;}
@@ -20,14 +21,24 @@ public sealed class UpdateClient(string root)
         {
             Directory.CreateDirectory(root);Status="Suche neue Küstenpost …";
             using var http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(120)};http.DefaultRequestHeaders.UserAgent.ParseAdd("Moewenhappen/0.2");
-            using var releases=JsonDocument.Parse(await Read(http,"https://api.github.com/repos/Stacktor/moewenhappen/releases?per_page=20",token));
             JsonElement? latest=null;
-            foreach(var release in releases.RootElement.EnumerateArray())if(!release.GetProperty("draft").GetBoolean()&&UpdateProtocol.Newer(release.GetProperty("tag_name").GetString()!,"0.2.0-alpha")&&(latest==null||UpdateProtocol.Newer(release.GetProperty("tag_name").GetString()!,latest.Value.GetProperty("tag_name").GetString()!)))latest=release;
+            for(int page=1;;page++)
+            {
+                using var releases=JsonDocument.Parse(await Read(http,$"https://api.github.com/repos/Stacktor/moewenhappen/releases?per_page=100&page={page}",token));
+                foreach(var release in releases.RootElement.EnumerateArray())
+                {
+                    string? version=releaseInfo.VersionFromTag(release.GetProperty("tag_name").GetString()!);
+                    if(version==null||release.GetProperty("draft").GetBoolean()||!UpdateProtocol.Newer(version,releaseInfo.Version))continue;
+                    bool manifestExists=false;foreach(var asset in release.GetProperty("assets").EnumerateArray())if(asset.GetProperty("name").GetString()==releaseInfo.ManifestName)manifestExists=true;
+                    if(manifestExists&&(latest==null||UpdateProtocol.Newer(version,releaseInfo.VersionFromTag(latest.Value.GetProperty("tag_name").GetString()!)!)))latest=release.Clone();
+                }
+                if(releases.RootElement.GetArrayLength()<100)break;
+            }
             if(latest==null){Status="Du spielst die aktuelle Version.";return;}
-            string? url=null;foreach(var asset in latest.Value.GetProperty("assets").EnumerateArray())if(asset.GetProperty("name").GetString()=="update.json")url=asset.GetProperty("browser_download_url").GetString();
+            string? url=null;foreach(var asset in latest.Value.GetProperty("assets").EnumerateArray())if(asset.GetProperty("name").GetString()==releaseInfo.ManifestName)url=asset.GetProperty("browser_download_url").GetString();
             if(url==null)throw new InvalidDataException("Diese Version enthält noch kein Updatepaket.");
-            string manifest=await Read(http,url,token);var package=UpdateProtocol.Verify(manifest,UpdateTrust.PublicKey);
-            if(!UpdateProtocol.Newer(package.Version,"0.2.0-alpha"))throw new InvalidDataException("Manifest ist veraltet.");
+            string manifest=await Read(http,url,token);var package=UpdateProtocol.Verify(manifest,UpdateTrust.PublicKey,releaseInfo.ProductId,releaseInfo.Channel);
+            if(package.Version!=releaseInfo.VersionFromTag(latest.Value.GetProperty("tag_name").GetString()!)||!UpdateProtocol.Newer(package.Version,releaseInfo.Version))throw new InvalidDataException("Manifest passt nicht zur angekündigten Version.");
             string job=Path.Combine(root,Guid.NewGuid().ToString("N"));Directory.CreateDirectory(job);string partial=Path.Combine(job,"package.partial");
             Status="Neue Version wird heruntergeladen …";
             using(var response=await Get(http,package.Url,token))

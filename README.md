@@ -1,4 +1,10 @@
-# Möwenhappen – Alpha 0.2
+# Möwenhappen — Die Küstenschublade
+
+**Neu: eigenständige 3D-Sortierdemo.** 18 Original-Blender-Miniaturen in zwei Packvarianten, ohne Uhr, mit Münzen, Cursor-Shop und eigenen Speicherplätzen. [Anleitung zur Demo](docs/SORTIERDEMO.md) · [Blender/ChatGPT Work einrichten](docs/BLENDER-WORK.md).
+
+Das Godot-Projekt startet im Editor die Sortierdemo. `tools/Build-Demo.ps1` erzeugt das separate Windows-ZIP. GitHub-Demoreleases verwenden `demo-v…` und einen eigenen signierten Updatekanal. Die vorhandenen Alpha-Releases bleiben erhalten.
+
+## Frühere Alpha 0.2
 
 ## Spielen
 
